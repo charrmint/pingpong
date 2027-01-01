@@ -11,15 +11,20 @@ int main() {
     cout << "pingpong" << '\n';
     cout << curl_version() << '\n';
 
-    std::fstream env_file(".env");
-    const string prefix = "REPPILOT_HEARTBEAT_TOKEN=";
-    string token;
+    const string prefix = "REPPILOT_HEARTBEAT_TOKEN"; 
+    const char* value = std::getenv(prefix.c_str());
+    string token = value ? value : "";
 
-    for (string line; std::getline(env_file, line);) {
-        if (line.starts_with(prefix)) {
-            // extract token
-            token = line.substr(prefix.size());
-            break;
+    if (token.empty()) {
+        std::fstream env_file(".env");
+        const string env_prefix = prefix + "=";
+
+        for (string line; std::getline(env_file, line);) {    
+            if (line.starts_with(env_prefix)) {
+                // extract token
+                token = line.substr(env_prefix.size());
+                break;
+            }
         }
     }
 
